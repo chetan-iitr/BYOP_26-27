@@ -6,3 +6,4 @@ data/
 *.pt
 *.h5
 *.ckpt
+*.npz

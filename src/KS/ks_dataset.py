@@ -25,7 +25,7 @@ RANDOM_SEED = 0
 
 class t_stepper:
     """ 
-    a class that moves the solution forward by one time step.
+        a class that moves the solution forward by one time step.
     """
 
     def __init__(self,t_step,M=32):
@@ -68,14 +68,14 @@ class t_stepper:
     
     def nonlinear_op(self,u_hat):
         """
-        Returns the nonlinear_op term -u*u_x in Fourier space
+            Returns the nonlinear_op term -u*u_x in Fourier space
         """
         u = irfft(u_hat, n=N, axis=-1)       # go to real space by real IFT
         return self.pd_x * rfft(u**2, axis=-1)    # square in real space, differentiate in Fourier space
 
     def u_step(self,u_hat):
         """
-        Advances trajectories by one time step 
+            Advances trajectories by one time step 
         """
         init_slope = self.nonlinear_op(u_hat)                     # initial slope 
         stage_a = self.half_decay * u_hat + self.ED1_wt * init_slope   # first half-h guess
@@ -95,11 +95,11 @@ class t_stepper:
 
 def advance(u_step, u_hat, duration,t_step):
     """
-    to get u_T
+        to get u_T
     """
     n = duration/t_step
-    for _ in range(round(n)):                      # number of t_steps needed
-        u_hat = u_step(u_hat)                      # take one t_step
+    for _ in range(round(n)):                      # number of time steps needed
+        u_hat = u_step(u_hat)                      # take one time step
     return u_hat                                   # state at the end
 
 def random_init_states(count, rng):
@@ -111,7 +111,7 @@ def random_init_states(count, rng):
     u_hat = np.zeros((count, N // 2 + 1), dtype=complex)        # all modes empty
     real_part = rng.standard_normal((count, 4))                 # random real parts
     imaginary_part = rng.standard_normal((count, 4))            # random imaginary parts
-    u_hat[:, 1:5] = real_part + 1j * imaginary_part             # fill 4 lowest modes (explanation in report)
+    u_hat[:, 1:5] = real_part + 1j * imaginary_part             # fill 4 lowest modes 
     u = irfft(u_hat, n=N, axis=-1)                              # go to real space
     u = 0.5 * u / u.std(axis=1, keepdims=True)                  # set a small amplitude
     return rfft(u, axis=-1)                                     # return in Fourier space
@@ -120,9 +120,9 @@ def random_init_states(count, rng):
 
 def generate_data():
     """
-    Runs the simulations and collects snapshots.
+        Runs the simulations and collects snapshots.
     """
-    u_step = t_stepper(H).u_step                       # gives u_H ,i.e, u_hat one time step
+    u_step = t_stepper(H).u_step                      # gives u_H ,i.e, u_hata after one time step
     rng = np.random.default_rng(RANDOM_SEED)              # random number generator
     u_hat = random_init_states(NUM_TRAJECTORIES, rng)  # starting value of u_hat
     u_hat = advance(u_step, u_hat, TRANSIENT_TIME, H)   # warm-up, not saved
@@ -151,7 +151,7 @@ def check_t_step():
     start = random_init_states(4, np.random.default_rng(1)) # 4 test states
     results = []                                            # one entry per step size
     for t_step in (H, H / 2):                               # h, then h/2
-        u_step = t_stepper(t_step).u_step                         # solver for this h
+        u_step = t_stepper(t_step).u_step                   # solver for the two time steps
         end = advance(u_step, start, 50, t_step)            # run up to t = 50
         results.append(irfft(end, n=N, axis=-1))            # keep the final u
     print("max difference, h vs h/2:", np.abs(results[0] - results[1]).max())
@@ -159,7 +159,7 @@ def check_t_step():
 
 def check_data(data):
     """
-    Computes steady state statistics and returns the average energy spectrum.
+        Computes steady state statistics and returns the average energy spectrum.
     """
     u = data.reshape(-1, N).astype(np.float64)    # one snapshot per row
     amplitudes = np.abs(rfft(u, axis=-1) / N)     # size of each Fourier mode
@@ -177,7 +177,7 @@ def check_data(data):
 
 def save_data(data):
     """
-    Splits the data by trajectory (train-80/val-10/test-10) and saves to one file.
+        Splits the data by trajectory (train-80/val-10/test-10) and saves to one file.
     """
     train_end = int(0.8 * NUM_TRAJECTORIES)                  
     val_end = train_end + int(0.1 * NUM_TRAJECTORIES)        
@@ -189,12 +189,13 @@ def save_data(data):
         "ks_L22_N64.npz",                                    # file name of the datasets 
         train=train, val=val, test=test,                     # the three sets
         mean=train.mean(), std=train.std(),                  # for normalising later
+        L=L, N=N, h=H, save_interval=SAVE_INTERVAL, seed=RANDOM_SEED,
     )
 
 
 def plot_data(data, avg_energy):
     """
-    Plots a few snapshots and the energy spectrum.
+        Plots a few snapshots and the energy spectrum.
     """
     x = np.linspace(0, L, N, endpoint=False)     # grid positions
     k = 2 * np.pi / L * np.arange(1, N // 2)     # wave numbers
@@ -209,8 +210,8 @@ def plot_data(data, avg_energy):
 
 
 if __name__ == "__main__":                # runs only when the file is executed
-    check_t_step()                     # 1. is the time t_step small enough?
-    data = generate_data()                # 2. simulate
-    spectrum = check_data(data)           # 3. sanity checks
-    save_data(data)                       # 4. write the dataset
-    plot_data(data, spectrum)             # 5. write the plot
+    check_t_step()                        # is the time t_step small enough?
+    data = generate_data()                # simulate
+    spectrum = check_data(data)           # sanity checks
+    save_data(data)                       # write the dataset
+    plot_data(data, spectrum)             # write the plot
