@@ -38,7 +38,7 @@ This prints sanity checks and saves `ks_L22_N64.npz` (train, validation and test
 
 ## Run in Google Colab
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/chetan-iitr/BYOP_26-27/blob/main/run.ipynb)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/chetan-iitr/BYOP_26-27/blob/main/notebooks/run.ipynb)
 
 1. Click the badge to open `run.ipynb`.
 2. Run the setup cell of the section you want, then the cells below it in order.
