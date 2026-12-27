@@ -36,6 +36,14 @@ python src/KS/ks_dataset.py
 
 This prints sanity checks and saves `ks_L22_N64.npz` (train, validation and test sets) and `ks_check.png`.
 
+#### Solver comparison
+
+```bash
+python src/KS/compare_solver.py
+```
+
+Compares our solver with a Python port of kursiv.m (Kassam & Trefethen, 2005), using the paper's parameters (L = 32π, N = 128, M = 16, H = 0.25, t up to 150). It prints the largest difference at t = 10, 50, 100 and 150 and saves compare_solver.png.
+
 ## Run in Google Colab
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/chetan-iitr/BYOP_26-27/blob/main/notebooks/run.ipynb)
